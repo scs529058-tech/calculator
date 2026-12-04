@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile containing name, age, email, and preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "name": { "type": "string" },
+        "age": { "type": "number" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "theme": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "HistoryItem": {
+      "title": "HistoryItem",
+      "description": "Calculation history item stored per user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "expression": { "type": "string" },
+        "result": { "type": "string" },
+        "latex": { "type": "string" },
+        "category": { "type": "string" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["userId", "expression", "result", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "entity": "User",
+      "description": "User profile document indexed by user UID"
+    },
+    "/users/{userId}/history/{historyId}": {
+      "entity": "HistoryItem",
+      "description": "Calculation history for the specific user"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#2563eb" />
+    <title>GenMath — Advanced CAS, Interactive Graphing & Scientific Calculator</title>
+    <meta name="description" content="GenMath: Advanced CAS, 2D/3D interactive graphing, scientific calculator featuring calculus, geometry, linear algebra, AI math tutor, and cloud history." />
+    <meta property="og:title" content="GenMath — Advanced CAS, Interactive Graphing & Scientific Calculator" />
+    <meta property="og:description" content="GenMath: Advanced CAS, 2D/3D interactive graphing, scientific calculator featuring calculus, geometry, linear algebra, AI math tutor, and cloud history." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/jpeg" href="/genmath_logo.jpg" />
+    <link rel="apple-touch-icon" href="/genmath_logo.jpg" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      // Gracefully prevent unhandled rejections from Vite HMR WebSocket in cloud/container environments
+      window.addEventListener('unhandledrejection', function (e) {
+        var reason = e && e.reason;
+        var msg = reason && (reason.message || String(reason));
+        if (
+          msg &&
+          (msg.indexOf('WebSocket') !== -1 ||
+            msg.indexOf('websocket') !== -1 ||
+            msg.indexOf('closed without opened') !== -1)
+        ) {
+          e.preventDefault();
+        }
+      });
+      window.addEventListener('error', function (e) {
+        var msg = e && (e.message || '');
+        if (
+          msg &&
+          (msg.indexOf('WebSocket') !== -1 ||
+            msg.indexOf('websocket') !== -1 ||
+            msg.indexOf('closed without opened') !== -1)
+        ) {
+          e.preventDefault();
+        }
+      });
+    </script>
+  </head>
+  <body class="antialiased selection:bg-indigo-500/20 selection:text-indigo-900 min-h-screen">
+    <div id="root" class="min-h-screen"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
