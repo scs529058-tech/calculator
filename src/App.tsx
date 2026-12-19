@@ -13,6 +13,10 @@ import { MatrixTab } from './components/MatrixTab';
 import { StatsTab } from './components/StatsTab';
 import { NumericalTab } from './components/NumericalTab';
 import { AiAssistantTab } from './components/AiAssistantTab';
+import { GuidesTab } from './components/GuidesTab';
+import { PolicyPages } from './components/PolicyPages';
+import { Footer } from './components/Footer';
+import { MATH_GUIDES } from './data/mathGuides';
 import { UserSideDrawer } from './components/UserSideDrawer';
 import { StepByStepModal } from './components/StepByStepModal';
 import {
@@ -28,14 +32,167 @@ import {
 } from './lib/firebase';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { useTheme } from './context/ThemeContext';
+import { MotionConfig } from 'motion/react';
 
 const HISTORY_STORAGE_KEY = 'genmath_history_v1';
 const LEGACY_HISTORY_KEY = 'novacalc_history_v1';
 
+const VALID_TABS: ActiveTab[] = [
+  'home',
+  'calculator',
+  'graph',
+  'calculus',
+  'cas',
+  'complex',
+  'projection',
+  'matrix',
+  'stats',
+  'numerical',
+  'ai-assistant',
+  'guides',
+  'about',
+  'contact',
+  'privacy',
+  'terms',
+];
+
+const ROUTE_META: Record<ActiveTab, { title: string; description: string }> = {
+  home: {
+    title: 'GenMath — Advanced CAS, Interactive Graphing & Math Learning Guides',
+    description:
+      'GenMath combines step-by-step mathematics tutorials with interactive calculators, symbolic CAS, 2D/3D graphing, calculus, linear algebra, and AI reasoning.',
+  },
+  calculator: {
+    title: 'Scientific Calculator — GenMath',
+    description: 'High-precision scientific calculator with RAD/DEG modes, trig functions, and calculation history.',
+  },
+  graph: {
+    title: '2D & 3D Interactive Grapher — GenMath',
+    description: 'Plot curves, conics, tangents, normals, and inspect rounded curve intersections at 0.1 or 0.01 precision.',
+  },
+  calculus: {
+    title: 'Calculus Studio — GenMath',
+    description: 'Symbolic derivatives, definite and improper integrals, limits, and Taylor series expansions.',
+  },
+  cas: {
+    title: 'Symbolic CAS & Polynomial Long Division — GenMath',
+    description: 'Perform exact polynomial division with Q(x) and R(x) separation, factoring, and algebraic expansion.',
+  },
+  complex: {
+    title: 'Complex Equations & Root Studio — GenMath',
+    description: 'Solve z^n = w and visualize symmetric roots of unity polygons on the Argand plane.',
+  },
+  projection: {
+    title: 'Orthogonal Vector Projection Studio — GenMath',
+    description: 'Interactive 2D/3D vector decomposition, scalar projection, and perpendicular rejection geometry.',
+  },
+  matrix: {
+    title: 'Linear Algebra & Matrices — GenMath',
+    description: 'Compute determinants, inverses, RREF row reduction steps, eigenvalues, and eigenvectors.',
+  },
+  stats: {
+    title: 'Statistics & Probability Studio — GenMath',
+    description: 'Normal, Binomial, and Poisson distributions, regression analysis, and hypothesis testing.',
+  },
+  numerical: {
+    title: 'Numerical Methods Solver — GenMath',
+    description: 'Explore Newton-Raphson iterations, bisection bracketing, numerical quadrature, and ODE solvers.',
+  },
+  'ai-assistant': {
+    title: 'AI Math Tutor — GenMath',
+    description: 'Interactive step-by-step math explanations and photo question assistance.',
+  },
+  guides: {
+    title: 'Mathematics Guides & Worked Tutorials — GenMath',
+    description: 'Original step-by-step tutorials covering algebra, calculus, projections, complex numbers, matrices, and statistics.',
+  },
+  about: {
+    title: 'About — GenMath',
+    description: 'Learn about GenMath’s mission, interactive mathematics tools, and editorial accuracy standards.',
+  },
+  contact: {
+    title: 'Contact — GenMath',
+    description: 'Reach out with math tutorial suggestions, feedback, or calculation issue reports.',
+  },
+  privacy: {
+    title: 'Privacy Policy — GenMath',
+    description: 'How GenMath handles local storage, optional Google Sign-In history sync, cookies, and advertising.',
+  },
+  terms: {
+    title: 'Terms of Service — GenMath',
+    description: 'Terms, educational accuracy disclaimers, and acceptable use guidelines for GenMath.',
+  },
+};
+
+function parseRoute(pathname: string): { tab: ActiveTab; guideSlug: string | null } {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/') return { tab: 'home', guideSlug: null };
+  if (clean === '/guides') return { tab: 'guides', guideSlug: null };
+  if (clean.startsWith('/guides/')) {
+    const slug = clean.slice('/guides/'.length);
+    const exists = MATH_GUIDES.some(g => g.slug === slug);
+    return { tab: 'guides', guideSlug: exists ? slug : null };
+  }
+  const segment = clean.slice(1) as ActiveTab;
+  if (VALID_TABS.includes(segment)) {
+    return { tab: segment, guideSlug: null };
+  }
+  return { tab: 'home', guideSlug: null };
+}
+
 export default function App() {
   const { isLight } = useTheme();
-  const [activeTab, setActiveTab] = useState<ActiveTab>('home');
+  const initialRoute = typeof window !== 'undefined' ? parseRoute(window.location.pathname) : { tab: 'home' as ActiveTab, guideSlug: null };
+  const [activeTab, setActiveTabState] = useState<ActiveTab>(initialRoute.tab);
+  const [selectedGuideSlug, setSelectedGuideSlug] = useState<string | null>(initialRoute.guideSlug);
   const [angleMode, setAngleMode] = useState<AngleMode>('RAD');
+
+  const navigateTo = (tab: ActiveTab, guideSlug: string | null = null) => {
+    setActiveTabState(tab);
+    setSelectedGuideSlug(tab === 'guides' ? guideSlug : null);
+
+    if (typeof window !== 'undefined') {
+      const nextPath =
+        tab === 'home'
+          ? '/'
+          : tab === 'guides' && guideSlug
+            ? `/guides/${guideSlug}`
+            : `/${tab}`;
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({ tab, guideSlug }, '', nextPath);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const setActiveTab = (tab: ActiveTab) => navigateTo(tab, null);
+
+  // Sync browser back / forward navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      const route = parseRoute(window.location.pathname);
+      setActiveTabState(route.tab);
+      setSelectedGuideSlug(route.guideSlug);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Keep page <title> and meta description synced with the active URL route
+  useEffect(() => {
+    let title = ROUTE_META[activeTab].title;
+    let description = ROUTE_META[activeTab].description;
+    if (activeTab === 'guides' && selectedGuideSlug) {
+      const guide = MATH_GUIDES.find(g => g.slug === selectedGuideSlug);
+      if (guide) {
+        title = `${guide.shortTitle} Guide — GenMath`;
+        description = guide.summary;
+      }
+    }
+    document.title = title;
+    const descTag = document.querySelector('meta[name="description"]');
+    if (descTag) descTag.setAttribute('content', description);
+  }, [activeTab, selectedGuideSlug]);
 
   // Unified User Side Drawer State (Account, History, Themes)
   const [userDrawerOpen, setUserDrawerOpen] = useState(false);
@@ -326,8 +483,9 @@ export default function App() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className={`flex ${activeTab === 'ai-assistant' ? 'h-screen h-[100dvh] max-h-screen max-h-[100dvh] overflow-hidden' : 'min-h-screen'} flex-col selection:bg-indigo-600 selection:text-white font-sans antialiased transition-colors duration-200 ${
-      isLight ? 'bg-slate-50 text-slate-900' : 'bg-slate-950 text-slate-100'
+      isLight ? 'bg-slate-50 text-slate-900' : 'bg-[#060914] text-slate-100'
     }`}>
       {/* Top Navbar with Auth & Profile */}
       <Navbar
@@ -342,10 +500,11 @@ export default function App() {
       />
 
       {/* Main Tab Content */}
-      <main className={`flex-1 flex flex-col min-h-0 ${activeTab === 'ai-assistant' ? 'overflow-hidden h-full' : 'overflow-y-auto'}`}>
+      <main className={`flex-1 flex flex-col min-h-0 ${activeTab === 'ai-assistant' ? 'overflow-hidden h-full' : 'overflow-x-clip'}`}>
         {activeTab === 'home' && (
           <HomeScreen
             onNavigate={setActiveTab}
+            onOpenGuide={(slug) => navigateTo('guides', slug || null)}
             recentHistory={history}
             onOpenSteps={handleOpenSteps}
             onAddHistory={handleAddHistory}
@@ -426,7 +585,27 @@ export default function App() {
             onNavigateTab={(tab) => setActiveTab(tab as any)}
           />
         )}
+
+        {activeTab === 'guides' && (
+          <GuidesTab
+            selectedSlug={selectedGuideSlug}
+            onSelectGuide={(slug) => navigateTo('guides', slug)}
+            onNavigateTab={setActiveTab}
+          />
+        )}
+
+        {(activeTab === 'about' ||
+          activeTab === 'contact' ||
+          activeTab === 'privacy' ||
+          activeTab === 'terms') && (
+          <PolicyPages page={activeTab} onNavigate={setActiveTab} />
+        )}
       </main>
+
+      {/* Editorial Footer (hidden on locked-viewport AI Chat tab) */}
+      {activeTab !== 'ai-assistant' && (
+        <Footer onNavigate={(tab, slug) => navigateTo(tab, slug || null)} />
+      )}
 
       {/* Unified Side Tab Drawer (User Profile, History, Themes, Login & Logout) */}
       <UserSideDrawer
@@ -457,5 +636,6 @@ export default function App() {
         topic={modalTopic}
       />
     </div>
+    </MotionConfig>
   );
 }

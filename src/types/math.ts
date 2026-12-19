@@ -114,4 +114,9 @@ export type ActiveTab =
   | 'matrix'
   | 'stats'
   | 'numerical'
-  | 'ai-assistant';
+  | 'ai-assistant'
+  | 'guides'
+  | 'about'
+  | 'contact'
+  | 'privacy'
+  | 'terms';

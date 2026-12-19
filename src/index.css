@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --bg-app: #020617;
@@ -19,7 +20,6 @@
   --accent-main: #22c55e;
 }
 
-[data-theme="terminal-green"] header,
 [data-theme="terminal-green"] .bg-slate-950,
 [data-theme="terminal-green"] .bg-slate-900 {
   background-color: #061206 !important;
@@ -41,7 +41,6 @@
   --accent-main: #ffff00;
 }
 
-[data-theme="high-contrast"] header,
 [data-theme="high-contrast"] .bg-slate-950,
 [data-theme="high-contrast"] .bg-slate-900 {
   background-color: #000000 !important;
@@ -63,7 +62,6 @@
   --accent-main: #ec4899;
 }
 
-[data-theme="cyberpunk-neon"] header,
 [data-theme="cyberpunk-neon"] .bg-slate-950,
 [data-theme="cyberpunk-neon"] .bg-slate-900 {
   background-color: #120722 !important;
@@ -80,7 +78,6 @@
   --accent-main: #38bdf8;
 }
 
-[data-theme="nordic-slate"] header,
 [data-theme="nordic-slate"] .bg-slate-950,
 [data-theme="nordic-slate"] .bg-slate-900 {
   background-color: #171f2c !important;
@@ -111,8 +108,6 @@
   color: var(--text-primary) !important;
 }
 
-:is(html.light, [data-theme^="light"], body[class*="theme-light"]) header,
-:is(html.light, [data-theme^="light"], body[class*="theme-light"]) nav,
 :is(html.light, [data-theme^="light"], body[class*="theme-light"]) .bg-slate-950,
 :is(html.light, [data-theme^="light"], body[class*="theme-light"]) [class*="bg-slate-950"] {
   background-color: var(--bg-app) !important;
@@ -465,3 +460,52 @@ button, .no-callout {
 .chat-scroll-container::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.6);
 }
+
+/* Editorial & Calm-Tech Typography Utilities */
+.font-display {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-serif-accent {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: 'SOFT' 50, 'WONK' 1;
+}
+
+.font-mono {
+  font-family: 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Subtle masked coordinate hairline grid (Undertone aesthetic) */
+.undertone-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+}
+
+.undertone-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+}
+
+/* Hide scrollbars cleanly on horizontal tab strips */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: none;
+  }
+}
+
